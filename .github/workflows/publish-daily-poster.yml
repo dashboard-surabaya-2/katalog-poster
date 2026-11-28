@@ -65,6 +65,32 @@ jobs:
           git commit -m "Publish daily poster for ${{ steps.select.outputs.date }}"
           git push
 
+      - name: Delete expired posters after successful publication
+        if: steps.select.outputs.available == 'true'
+        env:
+          DATE: ${{ steps.select.outputs.date }}
+        shell: bash
+        run: |
+          CUTOFF="$(date -d "$DATE - 2 days" +%F)"
+          shopt -s nullglob
+          expired=()
+          for file in assets/poster-????-??-??.webp; do
+            file_date="${file#assets/poster-}"
+            file_date="${file_date%.webp}"
+            if [[ "$file_date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && [[ "$file_date" < "$CUTOFF" ]]; then
+              expired+=("$file")
+            fi
+          done
+
+          if [ "${#expired[@]}" -eq 0 ]; then
+            echo "Tidak ada poster kedaluwarsa yang perlu dihapus."
+            exit 0
+          fi
+
+          git rm -- "${expired[@]}"
+          git commit -m "Delete expired posters older than 3-day retention"
+          git push
+
       - name: Report missing poster
         if: steps.select.outputs.available != 'true'
-        run: echo "::warning::Poster hari ini belum diunggah. Tidak ada poster tanggal lain yang diterbitkan."
+        run: echo "::warning::Poster hari ini belum diunggah. Tidak ada poster tanggal lain yang diterbitkan atau dihapus."
