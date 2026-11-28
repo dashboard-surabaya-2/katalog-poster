@@ -3,67 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Katalog Poster Promo</title>
+  <meta name="theme-color" content="#10265c">
+  <title>Poster Harian MoraRepublic | Surabaya 2</title>
   <style>
-    body {
-      margin: 0;
-      padding: 20px;
-      background-color: #f4f6f8;
-      font-family: Arial, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .header {
-      max-width: 600px;
-      width: 100%;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-    .header h1 {
-      font-size: 20px;
-      color: #1f2937;
-      margin: 0;
-    }
-    .gallery {
-      max-width: 600px;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .poster-card {
-      background: #ffffff;
-      padding: 16px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-      text-align: center;
-    }
-    .poster-card img {
-      width: 100%;
-      height: auto;
-      border-radius: 8px;
-      display: block;
-    }
-    .poster-caption {
-      color: #4b5563;
-      font-size: 14px;
-      margin-top: 12px;
-      font-weight: bold;
-    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px 40px; background: #eef2f8; color: #172554; font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; }
+    .header { width: 100%; max-width: 680px; text-align: center; margin: 8px 0 20px; }
+    .header h1 { margin: 0 0 6px; font-size: clamp(22px, 4vw, 30px); }
+    .header p { margin: 0; color: #64748b; font-size: 14px; }
+    .poster-card { width: 100%; max-width: 680px; background: #fff; padding: 16px; border-radius: 16px; box-shadow: 0 8px 28px rgba(15,23,42,.10); text-align: center; }
+    .poster-card img { width: 100%; max-width: 520px; height: auto; border-radius: 10px; display: block; margin: auto; }
+    .poster-caption { color: #334155; font-size: 14px; margin-top: 14px; font-weight: 700; }
+    .status { margin-top: 8px; color: #64748b; font-size: 12px; }
+    .empty { padding: 38px 18px; color: #64748b; line-height: 1.6; }
+    .refresh { margin-top: 14px; border: 0; border-radius: 9px; padding: 11px 16px; background: #243f9b; color: white; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>Update Poster Promo</h1>
-  </div>
-
-  <div class="gallery">
-    <!-- POSTER TANGGAL 29 -->
-    <div class="poster-card">
-      <img src="assets/poster-29.jpg" alt="Poster MoraRepublic Surabaya 2 - 29 Hari Ini">
-      <div class="poster-caption">Update 29 November 2026</div>
-    </div>
-  </div>
+  <header class="header">
+    <h1>MoraRepublic Surabaya 2</h1>
+    <p>Poster Motivasi Harian</p>
+  </header>
+  <main class="poster-card" id="poster">
+    <div class="empty">Memuat poster harian...</div>
+  </main>
+  <script>
+    async function loadDailyPoster() {
+      const root = document.getElementById('poster');
+      try {
+        const response = await fetch('published/current.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!response.ok) throw new Error('Penanda publikasi belum tersedia.');
+        const data = await response.json();
+        if (!data.date || !data.url || !data.file) throw new Error('Data publikasi tidak lengkap.');
+        const image = document.createElement('img');
+        image.src = data.url + '?t=' + encodeURIComponent(data.date);
+        image.alt = 'Poster MoraRepublic Surabaya 2 ' + data.date;
+        image.onerror = () => { root.innerHTML = '<div class="empty">Poster untuk tanggal ' + data.date + ' belum dapat dimuat.</div>'; };
+        const caption = document.createElement('div');
+        caption.className = 'poster-caption';
+        caption.textContent = 'Poster tanggal ' + data.date;
+        const status = document.createElement('div');
+        status.className = 'status';
+        status.textContent = 'Diterbitkan otomatis · ' + (data.timezone || 'Asia/Jakarta');
+        root.replaceChildren(image, caption, status);
+      } catch (error) {
+        root.innerHTML = '<div class="empty">Poster harian belum diterbitkan. Silakan coba lagi nanti.</div>';
+      }
+    }
+    loadDailyPoster();
+  </script>
 </body>
 </html>
