@@ -1,2 +1,0 @@
-Uji koneksi cloud ChatGPT ke GitHub.
-Jika file ini terlihat di repository, proses tulis teks berhasil.
